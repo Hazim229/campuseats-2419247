@@ -34,3 +34,24 @@ Since the page uses `onSnapshot`, changing a note in the Firestore console updat
 - What happened: after adding per-user order notes, the Cart page broke as soon as an item was in the cart. The empty-cart message still showed, so the crash only appeared once something was added.
 - Cause: `CartPage` read `notes` from `useCart()`, but `CartProvider` never included `notes` in its context value. So `notes` was `undefined`, and `notes[line.item.id]` threw "Cannot read properties of undefined".
 - Fix: I read each note from the cart line instead, with `note={line.note ?? ""}`, because `CartProvider` already attaches the signed-in user's note to every line.
+
+# Week 7 reflection
+
+1. One rule from my firestore.rules, explained line by line.
+I picked the rule that lets a student change their own order:
+```
+allow update: if signedIn()
+  && resource.data.studentUid == request.auth.uid
+  && resource.data.status == 'Received'
+  && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pickupTime']);
+```
+First, `signedIn()` checks that `request.auth` isn't null, so a guest fails straight away. The second line compares `resource.data.studentUid` (the order as it is now) with the uid of whoever is asking, so only the student who placed the order gets past it. Then `status == 'Received'` means they can only change it before the shop starts cooking. As soon as the vendor marks it Preparing, this line fails and the update is denied. The last line uses `diff()` to see which fields the request changes, and `hasOnly(['pickupTime'])` lets the pickup time through and nothing else. This line is also what protects my personal feature: a student can't touch `items`, so they can't edit their notes after ordering. The vendor has its own separate `allow update`, which only lets them change `status`.
+
+2. Who can read and who can write `users`, `vendors`, `menu` and `orders`, according to my rules?
+- `users`: each user can read their own profile, and the admin can read everyone's. A user can only create their profile with role `student`, and can only update it if the role stays the same. Changing a role or deleting a user is admin only.
+- `vendors`: anyone can read an approved shop. Before approval, only the admin and the shop's owner can see it. A signed-in user can only create a shop for themselves, with `approved: false`. The owner can edit their shop but can't change `approved` or `ownerUid`. The admin can do everything, and is the only one who can delete.
+- `menu`: anyone can read a menu, even logged out. Adding, editing or deleting items is only for the shop's owner (`vendorOwner(vendorId)`) or the admin.
+- `orders`: an order can only be read by the student who placed it, the shop owner (`vendorOwnerUid`) or the admin. A student can only create an order for themselves, with status `Received` and the real owner of the shop. The vendor can only change `status`. The student can only change `pickupTime` or cancel, and only while the order is still Received.
+
+3. Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
+Hiding the buttons and using `RoleRoute` only change what the page shows. Every browser downloads the app's JavaScript and my Firebase config, so anyone can open F12 and call `updateDoc` on a menu item without going through my pages. React can't block that, because that code is running on the student's own computer. The real protection is `firestore.rules`. Google checks every read and write against them on its server, before anything reaches the database. For menu items, a write only goes through if the user is the admin or `vendorOwner(vendorId) == request.auth.uid`. I tried this in the Rules Playground: a student changing my Nasi Ayam Gepuk price was denied.

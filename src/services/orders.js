@@ -7,7 +7,7 @@ import { db } from '../firebase.js'
 // One order per vendor in the cart, all in a single batch.
 export async function placeOrders(user, cart, details) {
   // Cart lines saved before Week 6 have no vendorId; Firestore rejects undefined fields
-  if (cart.some((line) => !line.item.vendorId)) {
+  if (cart.some((line) => !line.item.vendorId || !('vendorOwnerUid' in line.item))) {
     throw new Error('Your cart has items from the old menu. Remove them and add them again.')
   }
   const byVendor = new Map()
@@ -25,6 +25,7 @@ export async function placeOrders(user, cart, details) {
       pickupTime: details.pickupTime,
       vendorId,
       vendorName: lines[0].item.vendorName,
+      vendorOwnerUid: lines[0].item.vendorOwnerUid ?? null,
       // Personal feature (#7): each line keeps its note inside the order
       items: lines.map(({ item, qty, note }) => ({
         itemId: item.id,
@@ -64,3 +65,13 @@ export function changePickupTime(orderId, pickupTime) {
 export function cancelOrder(orderId) {
   return deleteDoc(doc(db, 'orders', orderId))
 }
+
+export const STATUSES = ['Received', 'Preparing', 'Ready', 'Collected']
+
+// Vendor dashboard: every order for the shops this vendor owns
+export function subscribeToVendorOrders(ownerUid, onData, onError) {
+  const q = query(collection(db, 'orders'), where('vendorOwnerUid', '==', ownerUid))
+  return onSnapshot(q, (s) => onData(s.docs.map((d) => ({ id: d.id, ...d.data() }))), onError)
+}
+
+export const updateOrderStatus = (orderId, status) => updateDoc(doc(db, 'orders', orderId), { status })
