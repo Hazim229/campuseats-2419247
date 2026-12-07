@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 function readValue(key, initialValue) {
   try {
     const saved = localStorage.getItem(key);
@@ -37,14 +37,19 @@ export function useLocalStorage(key, initialValue, enabled = true) {
     }
   }, [key, value, enabled, stored.key]);
 
-  function setValue(newValue) {
+  // Week 8: keep the first initialValue so setValue can stay the same function
+  const initialRef = useRef(initialValue);
+
+  // useCallback: the same setValue every render (only changes with the key),
+  // so CartProvider's useCallback functions stay stable for memo(MenuItemCard)
+  const setValue = useCallback((newValue) => {
     if (!enabled) return;
 
     setStored((prev) => {
       const currentValue =
         prev.key === key
           ? prev.value
-          : readValue(key, initialValue);
+          : readValue(key, initialRef.current);
 
       const updatedValue =
         typeof newValue === "function"
@@ -56,7 +61,7 @@ export function useLocalStorage(key, initialValue, enabled = true) {
         value: updatedValue,
       };
     });
-  }
+  }, [key, enabled]);
 
   return [value, setValue];
 }

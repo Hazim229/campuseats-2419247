@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 function MenuItemCard({ item, onAdd, onViewItem }) {
   function handleCardClick() {
     if (onViewItem) {
@@ -35,4 +37,4 @@ function MenuItemCard({ item, onAdd, onViewItem }) {
     </article>
   );
 }
-export default MenuItemCard;
+export default memo(MenuItemCard); // re-render only when item or onAdd change

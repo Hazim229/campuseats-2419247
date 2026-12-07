@@ -1,4 +1,5 @@
 import { NavLink } from "react-router";
+import { MAX_NOTE_LENGTH } from "../features.js";
 
 function CartItem({
   line,
@@ -24,6 +25,7 @@ function CartItem({
             <input
               type="text"
               placeholder="e.g. Less sugar, no ice..."
+              maxLength={MAX_NOTE_LENGTH}
               value={note}
               onChange={(e) =>
                 onUpdateNote(item.id, e.target.value)

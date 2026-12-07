@@ -5,6 +5,7 @@ import CheckoutForm from "../components/CheckoutForm.jsx";
 import { useCart } from "../hooks/useCart.js";
 import { useAuth } from "../hooks/useAuth.js";
 import { placeOrders } from "../services/orders.js";
+import { withNote } from "../features.js";
 
 function CartPage() {
   const navigate = useNavigate();
@@ -15,7 +16,8 @@ function CartPage() {
   async function handlePlaceOrder(details) {
     setError("");
     try {
-      await placeOrders(user, cart, details);
+      // Feature #7: each note is trimmed and saved with its cart line
+      await placeOrders(user, cart.map((line) => withNote(line, line.note)), details);
       clearCart();
       navigate("/orders");
     } catch (err) {
