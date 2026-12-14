@@ -31,7 +31,6 @@ function MenuManager({ vendorId }) {
     <div className="dash-grid">
       <div className="card">
         <h3>Menu</h3>
-        {menu.length === 0 && <p className="muted">No items yet. Add one on the right.</p>}
         <ul className="cart-list">
           {menu.map((item) => (
             <li key={item.id} className="cart-line">
@@ -52,7 +51,6 @@ function MenuManager({ vendorId }) {
           <Fragment key={name}>
             <label htmlFor={`item-${name}`}>{label}</label>
             <input id={`item-${name}`} name={name} type={type} placeholder={placeholder}
-              step={type === 'number' ? '0.01' : undefined} min={type === 'number' ? '0' : undefined}
               value={values[name]} onChange={handleChange} />
           </Fragment>
         ))}

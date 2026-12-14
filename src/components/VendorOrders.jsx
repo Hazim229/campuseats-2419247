@@ -7,7 +7,6 @@ function VendorOrders({ ownerUid }) {
   return (
     <div className="card">
       <h3>Incoming orders ({active.length})</h3>
-      {active.length === 0 && <p className="muted">No orders right now.</p>}
       <ul className="cart-list">
         {active.map((order) => {
           const next = STATUSES[STATUSES.indexOf(order.status) + 1]
