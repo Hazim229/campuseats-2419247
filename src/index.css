@@ -554,3 +554,11 @@ start; }
 .order-actions input { width: auto; }
 .order-items { list-style: none; padding: 0; margin: 0.25rem 0; }
 .order-note { font-style: italic; }
+
+/* Week 8: vendor dashboard layout */
+.dash-head { margin-bottom: 1rem; }
+.dash-head .section-title { margin: 0; }
+.dash-toggle { display: inline-flex; align-items: center; gap: 0.35rem;
+  font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
+.dash-grid .form .btn { margin-top: 1rem; }
+.cart-line .tag { margin: 0; }

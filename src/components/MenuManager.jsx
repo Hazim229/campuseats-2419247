@@ -1,6 +1,14 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useSubscription } from '../hooks/useSubscription.js'
 import { subscribeToMenu, addMenuItem, setItemAvailable, deleteMenuItem } from '../services/vendors.js'
+
+const FIELDS = [
+  { name: 'name', label: 'Name', type: 'text' },
+  { name: 'description', label: 'Description', type: 'text' },
+  { name: 'price', label: 'Price (RM)', type: 'number' },
+  { name: 'category', label: 'Category', type: 'text' },
+  { name: 'photoUrl', label: 'Photo link (optional)', type: 'url', placeholder: 'https://...' },
+]
 
 const EMPTY = { name: '', description: '', price: '', category: '', photoUrl: '' }
 
@@ -21,21 +29,32 @@ function MenuManager({ vendorId }) {
 
   return (
     <div className="dash-grid">
-      <ul className="card cart-list">
-        {menu.map((item) => (
-          <li key={item.id} className="cart-line">
-            <p className="cart-name">{item.name} · RM {Number(item.price).toFixed(2)}</p>
-            <label><input type="checkbox" checked={item.available}
-              onChange={(e) => setItemAvailable(vendorId, item.id, e.target.checked)} /> Available</label>
-            <button type="button" className="link danger" onClick={() => deleteMenuItem(vendorId, item.id)}>Delete</button>
-          </li>
-        ))}
-      </ul>
+      <div className="card">
+        <h3>Menu</h3>
+        {menu.length === 0 && <p className="muted">No items yet. Add one on the right.</p>}
+        <ul className="cart-list">
+          {menu.map((item) => (
+            <li key={item.id} className="cart-line">
+              <div>
+                <p className="cart-name">{item.name}</p>
+                <p className="muted">RM {Number(item.price).toFixed(2)}</p>
+              </div>
+              <label className="dash-toggle"><input type="checkbox" checked={item.available}
+                onChange={(e) => setItemAvailable(vendorId, item.id, e.target.checked)} /> Available</label>
+              <button type="button" className="link danger" onClick={() => deleteMenuItem(vendorId, item.id)}>Delete</button>
+            </li>
+          ))}
+        </ul>
+      </div>
       <form className="card form" onSubmit={handleAdd}>
         <h3>Add an item</h3>
-        {['name', 'description', 'price', 'category', 'photoUrl'].map((f) => (
-          <input key={f} name={f} placeholder={f === 'photoUrl' ? 'Photo link (optional)' : f}
-            type={f === 'price' ? 'number' : 'text'} value={values[f]} onChange={handleChange} />
+        {FIELDS.map(({ name, label, type, placeholder }) => (
+          <Fragment key={name}>
+            <label htmlFor={`item-${name}`}>{label}</label>
+            <input id={`item-${name}`} name={name} type={type} placeholder={placeholder}
+              step={type === 'number' ? '0.01' : undefined} min={type === 'number' ? '0' : undefined}
+              value={values[name]} onChange={handleChange} />
+          </Fragment>
         ))}
         {error && <p className="field-error" role="alert">{error}</p>}
         <button type="submit" className="btn">Add item</button>

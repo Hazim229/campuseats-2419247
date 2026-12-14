@@ -13,9 +13,11 @@ function DashboardPage() {
   if (!vendor) return <p className="muted">You do not own a shop yet. <Link to="/become-vendor">Apply</Link>.</p>
   return (
     <section>
-      <h2 className="section-title">{vendor.name} dashboard</h2>
-      <label><input type="checkbox" checked={vendor.isOpen}
-        onChange={(e) => setVendorOpen(vendor.id, e.target.checked)} /> Open now</label>
+      <div className="row dash-head">
+        <h2 className="section-title">{vendor.name} dashboard</h2>
+        <label className="dash-toggle"><input type="checkbox" checked={vendor.isOpen}
+          onChange={(e) => setVendorOpen(vendor.id, e.target.checked)} /> Open now</label>
+      </div>
       <VendorOrders ownerUid={user.uid} />
       <MenuManager vendorId={vendor.id} />
     </section>
